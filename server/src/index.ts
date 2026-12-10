@@ -6,6 +6,7 @@ import { authRouter } from "./routes/auth.routes.js";
 import { academicYearsRouter } from "./routes/academic-years.routes.js";
 import { attendanceRouter } from "./routes/attendance.routes.js";
 import { classesRouter } from "./routes/classes.routes.js";
+import { dashboardRouter } from "./routes/dashboard.routes.js";
 import { feesRouter } from "./routes/fees.routes.js";
 import { sectionsRouter } from "./routes/sections.routes.js";
 import { staffRouter } from "./routes/staff.routes.js";
@@ -30,6 +31,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/dashboard", dashboardRouter);
 app.use("/api/academic-years", academicYearsRouter);
 app.use("/api/classes", classesRouter);
 app.use("/api/sections", sectionsRouter);

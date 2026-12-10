@@ -36,6 +36,17 @@ const monthFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone: "UTC",
 });
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  timeZone: "UTC",
+});
+
+const shortMonthFormatter = new Intl.DateTimeFormat("en-IN", {
+  month: "short",
+  timeZone: "UTC",
+});
+
 export function formatMonth(value: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(value);
 
@@ -46,6 +57,28 @@ export function formatMonth(value: string): string {
   );
 
   return monthFormatter.format(date);
+}
+
+export function formatShortDate(value: string | Date): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
+  return shortDateFormatter.format(date);
+}
+
+export function formatShortMonth(value: string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(value);
+
+  if (!match) return "—";
+
+  const date = new Date(
+    Date.UTC(Number(match[1]), Number(match[2]) - 1, 1),
+  );
+
+  return shortMonthFormatter.format(date);
 }
 
 export function todayDateValue(): string {
