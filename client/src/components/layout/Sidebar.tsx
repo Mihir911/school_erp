@@ -13,6 +13,7 @@ import { NavLink } from "react-router-dom";
 import type { Role } from "@/api/auth";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/use-auth";
+import { APP_NAME, APP_TAGLINE } from "@/lib/app";
 import { cn } from "@/lib/utils";
 
 const ALL_ROLES: Role[] = ["ADMIN", "TEACHER", "ACCOUNTANT"];
@@ -66,9 +67,11 @@ export function Brand() {
       <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <GraduationCap className="size-5" />
       </div>
-      <div className="leading-tight">
-        <p className="text-sm font-semibold">School ERP</p>
-        <p className="text-xs text-muted-foreground">Demo</p>
+      <div className="min-w-0 leading-tight">
+        <p className="truncate text-sm font-semibold" title={APP_NAME}>
+          {APP_NAME}
+        </p>
+        <p className="text-xs text-muted-foreground">{APP_TAGLINE} · Demo</p>
       </div>
     </div>
   );
@@ -127,7 +130,7 @@ export function Sidebar() {
       <Separator />
       <SidebarNav />
       <p className="mt-auto px-4 py-4 text-xs text-muted-foreground">
-        School ERP Demo
+        {APP_TAGLINE} · Demo school
       </p>
     </aside>
   );

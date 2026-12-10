@@ -3,8 +3,11 @@ import {
   Alert,
   AlertDescription,
 } from "@/components/ui/alert";
+import { useErrorToast } from "@/hooks/use-toast";
 
 export function FormError({ message }: { message?: string }) {
+  useErrorToast(message);
+
   if (!message) {
     return null;
   }

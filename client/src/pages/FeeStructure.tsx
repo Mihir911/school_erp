@@ -105,6 +105,9 @@ function StructureEditor({
   );
   const [savedTotal, setSavedTotal] = useState(structure.total);
   const [notice, setNotice] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(
+    null,
+  );
   const saveStructure = useSaveFeeStructure();
 
   function updateRow(
@@ -117,9 +120,35 @@ function StructureEditor({
       ),
     );
     setNotice(null);
+    setValidationError(null);
   }
 
   async function handleSave() {
+    const invalidAmount = rows.find(
+      (row) =>
+        !/^\d{1,10}(\.\d{1,2})?$/.test(row.amount.trim() || "0"),
+    );
+
+    if (invalidAmount) {
+      setValidationError(
+        `Enter a valid amount for "${invalidAmount.name}" with up to 2 decimals.`,
+      );
+      return;
+    }
+
+    const missingDueDate = rows.find(
+      (row) => Number(row.amount.trim() || "0") > 0 && !row.dueDate,
+    );
+
+    if (missingDueDate) {
+      setValidationError(
+        `Select a due date for "${missingDueDate.name}".`,
+      );
+      return;
+    }
+
+    setValidationError(null);
+
     const input: SaveFeeStructureInput = {
       classId: structure.class.id,
       academicYearId: structure.academicYear.id,
@@ -162,12 +191,13 @@ function StructureEditor({
 
       <FormError
         message={
-          saveStructure.error
+          validationError ??
+          (saveStructure.error
             ? getErrorMessage(
                 saveStructure.error,
                 "Unable to save fee structure",
               )
-            : undefined
+            : undefined)
         }
       />
 

@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { ApiError } from "@/api/client";
+import { FormError } from "@/components/common/FormError";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,6 +16,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { APP_NAME, APP_TAGLINE } from "@/lib/app";
 
 const loginSchema = z.object({
   email: z
@@ -38,6 +41,8 @@ export function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? "/";
+
+  usePageTitle("Sign in");
 
   const {
     register,
@@ -89,9 +94,11 @@ export function Login() {
           <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <GraduationCap className="size-6" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">School ERP</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {APP_NAME}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Sign in to continue
+            {APP_TAGLINE} · Sign in to continue
           </p>
         </div>
 
@@ -137,14 +144,7 @@ export function Login() {
                 ) : null}
               </div>
 
-              {errors.root?.message ? (
-                <div
-                  role="alert"
-                  className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-                >
-                  {errors.root.message}
-                </div>
-              ) : null}
+              <FormError message={errors.root?.message} />
 
               <Button
                 type="submit"

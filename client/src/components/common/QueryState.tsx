@@ -1,16 +1,29 @@
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useErrorToast } from "@/hooks/use-toast";
 
 export function LoadingState({ label = "Loading..." }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-      <Loader2 className="size-4 animate-spin" />
-      {label}
+    <div
+      role="status"
+      aria-live="polite"
+      className="space-y-3 rounded-xl border p-4"
+    >
+      <span className="sr-only">{label}</span>
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="flex items-center gap-3">
+          <div className="size-9 shrink-0 animate-pulse rounded-full bg-muted" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="h-3 w-2/5 animate-pulse rounded bg-muted" />
+            <div className="h-3 w-3/5 animate-pulse rounded bg-muted" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -22,6 +35,8 @@ export function ErrorState({
   message: string;
   onRetry?: () => void;
 }) {
+  useErrorToast(message);
+
   return (
     <Alert variant="destructive" className="my-4">
       <AlertCircle />

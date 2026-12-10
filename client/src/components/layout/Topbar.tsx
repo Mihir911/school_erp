@@ -9,6 +9,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
+import { APP_NAME } from "@/lib/app";
 import { Brand, SidebarNav } from "./Sidebar";
 
 export function Topbar() {
@@ -43,7 +44,7 @@ export function Topbar() {
         </SheetContent>
       </Sheet>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">School ERP</p>
+        <p className="truncate text-sm font-medium">{APP_NAME}</p>
       </div>
       {user ? (
         <div className="flex items-center gap-2 sm:gap-3">
