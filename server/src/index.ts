@@ -57,6 +57,6 @@ if (env.NODE_ENV === "production") {
 
 app.use(errorHandler);
 
-app.listen(env.PORT, () => {
-  console.log(`Server listening on http://localhost:${env.PORT}`);
+app.listen(env.PORT, "0.0.0.0", () => {
+  console.log(`Server listening on 0.0.0.0:${env.PORT}`);
 });
