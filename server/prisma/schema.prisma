@@ -1,0 +1,253 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  ACCOUNTANT
+}
+
+enum StudentStatus {
+  ACTIVE
+  LEFT
+  TRANSFERRED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LEAVE
+  HALF_DAY
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CHEQUE
+}
+
+model School {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users         User[]
+  academicYears AcademicYear[]
+  classes       Class[]
+  sections      Section[]
+  students      Student[]
+  enrollments   Enrollment[]
+  attendances   Attendance[]
+  feeHeads      FeeHead[]
+  feeStructures FeeStructure[]
+  feePayments   FeePayment[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  schoolId     String
+  email        String
+  passwordHash String
+  name         String
+  role         Role
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id])
+
+  sectionsTaught       Section[]    @relation("SectionClassTeacher")
+  attendanceMarked     Attendance[] @relation("AttendanceMarkedBy")
+  feePaymentsCollected FeePayment[] @relation("FeePaymentCollectedBy")
+
+  @@unique([schoolId, email])
+  @@index([schoolId, role])
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  schoolId  String
+  name      String
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id])
+
+  enrollments   Enrollment[]
+  feeStructures FeeStructure[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId, isActive])
+}
+
+model Class {
+  id        String   @id @default(cuid())
+  schoolId  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id])
+
+  sections      Section[]
+  feeStructures FeeStructure[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+}
+
+model Section {
+  id             String   @id @default(cuid())
+  schoolId       String
+  classId        String
+  name           String
+  classTeacherId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  school       School @relation(fields: [schoolId], references: [id])
+  class        Class  @relation(fields: [classId], references: [id])
+  classTeacher User?  @relation("SectionClassTeacher", fields: [classTeacherId], references: [id], onDelete: SetNull)
+
+  enrollments Enrollment[]
+
+  @@unique([classId, name])
+  @@index([schoolId, classId])
+  @@index([classTeacherId])
+}
+
+model Student {
+  id            String        @id @default(cuid())
+  schoolId      String
+  admissionNo   String
+  firstName     String
+  lastName      String
+  dateOfBirth   DateTime?     @db.Date
+  guardianName  String?
+  guardianPhone String?
+  address       String?
+  status        StudentStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id])
+
+  enrollments Enrollment[]
+
+  @@unique([schoolId, admissionNo])
+  @@index([schoolId, status])
+}
+
+model Enrollment {
+  id             String   @id @default(cuid())
+  schoolId       String
+  studentId      String
+  sectionId      String
+  academicYearId String
+  rollNo         Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  school       School       @relation(fields: [schoolId], references: [id])
+  student      Student      @relation(fields: [studentId], references: [id])
+  section      Section      @relation(fields: [sectionId], references: [id])
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
+
+  attendances Attendance[]
+  feePayments FeePayment[]
+
+  @@unique([studentId, academicYearId])
+  @@unique([sectionId, academicYearId, rollNo])
+  @@index([schoolId, sectionId])
+  @@index([schoolId, academicYearId])
+}
+
+model Attendance {
+  id           String           @id @default(cuid())
+  schoolId     String
+  enrollmentId String
+  date         DateTime         @db.Date
+  status       AttendanceStatus
+  markedById   String
+  remarks      String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  school     School     @relation(fields: [schoolId], references: [id])
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
+  markedBy   User       @relation("AttendanceMarkedBy", fields: [markedById], references: [id])
+
+  @@unique([enrollmentId, date])
+  @@index([schoolId, date])
+  @@index([schoolId, markedById])
+}
+
+model FeeHead {
+  id          String   @id @default(cuid())
+  schoolId    String
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id])
+
+  feeStructures FeeStructure[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+}
+
+model FeeStructure {
+  id             String   @id @default(cuid())
+  schoolId       String
+  classId        String
+  academicYearId String
+  feeHeadId      String
+  amount         Decimal  @db.Decimal(12, 2)
+  dueDate        DateTime @db.Date
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  school       School       @relation(fields: [schoolId], references: [id])
+  class        Class        @relation(fields: [classId], references: [id])
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
+  feeHead      FeeHead      @relation(fields: [feeHeadId], references: [id])
+
+  @@unique([classId, academicYearId, feeHeadId])
+  @@index([schoolId, academicYearId])
+  @@index([schoolId, classId])
+}
+
+model FeePayment {
+  id            String      @id @default(cuid())
+  schoolId      String
+  enrollmentId  String
+  amount        Decimal     @db.Decimal(12, 2)
+  paidOn        DateTime    @db.Date
+  mode          PaymentMode
+  receiptNo     String
+  collectedById String
+  remarks       String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  school      School     @relation(fields: [schoolId], references: [id])
+  enrollment  Enrollment @relation(fields: [enrollmentId], references: [id])
+  collectedBy User       @relation("FeePaymentCollectedBy", fields: [collectedById], references: [id])
+
+  @@unique([schoolId, receiptNo])
+  @@index([schoolId, enrollmentId])
+  @@index([schoolId, paidOn])
+  @@index([schoolId, collectedById])
+}
