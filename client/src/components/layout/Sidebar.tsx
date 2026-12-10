@@ -51,7 +51,12 @@ const navItems: NavItem[] = [
     to: "/attendance",
     roles: ["ADMIN", "TEACHER"],
   },
-  { label: "Fees", icon: Wallet, roles: ["ADMIN", "ACCOUNTANT"] },
+  {
+    label: "Fees",
+    icon: Wallet,
+    to: "/fees/collect",
+    roles: ["ADMIN", "ACCOUNTANT"],
+  },
   { label: "Settings", icon: Settings, roles: ["ADMIN"] },
 ];
 

@@ -128,3 +128,55 @@
     @apply font-sans;
     }
 }
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: white;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt-print-area,
+  .receipt-print-area * {
+    visibility: visible;
+  }
+
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-close"],
+  .no-print {
+    display: none !important;
+  }
+
+  [data-slot="dialog-content"] {
+    position: static !important;
+    max-width: none !important;
+    max-height: none !important;
+    transform: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .receipt-print-area {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0;
+    background: white;
+    color: black;
+    overflow: visible;
+  }
+
+  .receipt-print-area * {
+    color: black !important;
+  }
+}

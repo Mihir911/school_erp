@@ -6,6 +6,7 @@ import { authRouter } from "./routes/auth.routes.js";
 import { academicYearsRouter } from "./routes/academic-years.routes.js";
 import { attendanceRouter } from "./routes/attendance.routes.js";
 import { classesRouter } from "./routes/classes.routes.js";
+import { feesRouter } from "./routes/fees.routes.js";
 import { sectionsRouter } from "./routes/sections.routes.js";
 import { staffRouter } from "./routes/staff.routes.js";
 import { studentsRouter } from "./routes/students.routes.js";
@@ -35,6 +36,7 @@ app.use("/api/sections", sectionsRouter);
 app.use("/api/staff", staffRouter);
 app.use("/api/students", studentsRouter);
 app.use("/api/attendance", attendanceRouter);
+app.use("/api/fees", feesRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
