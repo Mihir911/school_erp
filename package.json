@@ -1,0 +1,11 @@
+{
+  "name": "school-erp",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm --prefix client install --include=dev && npm --prefix client run build && npm --prefix server install --include=dev && npm --prefix server run build && npm --prefix server run prisma:generate",
+    "start": "cd server && npx prisma migrate deploy && node dist/index.js"
+  }
+}

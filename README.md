@@ -17,7 +17,7 @@ app.
 
 ## Prerequisites
 
-- Node.js 22+
+- Node.js 20+
 - PostgreSQL 15+
 - npm
 
@@ -91,6 +91,13 @@ Additional teacher accounts are available as `teacher2@demo.school` through
 
 ## Useful commands
 
+### Root
+
+```bash
+npm run build   # install/build client and server, then generate Prisma client
+npm start       # apply pending migrations, then start Express
+```
+
 ### Server
 
 ```bash
@@ -153,10 +160,20 @@ school-erp/
 - Every record is scoped by `schoolId`; client-supplied school IDs are never
   trusted.
 
-## Production checklist
+## Deploying to Railway (single service)
 
-- Set a strong `JWT_SECRET` and production `DATABASE_URL`.
-- Set `CLIENT_ORIGIN` to the deployed client URL.
-- Run `npm run build` for the server and client.
-- Apply database changes with `npx prisma migrate deploy` only.
-- Serve the client build and API over HTTPS.
+Express serves the built React app in production. Railway should use the root
+`package.json` build and start commands.
+
+- Build command: `npm run build`
+- Start command: `npm start`
+- Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, and `CLIENT_ORIGIN`.
+  Railway provides `PORT`.
+- `npm start` applies pending migrations with `prisma migrate deploy` and then
+  starts the compiled server. It does not seed data.
+- The server serves `client/dist`, and React Router refreshes fall back to
+  `index.html` for non-`/api` GET requests.
+- Auth cookies are `secure` in production, so the app must be served over HTTPS.
+
+Never run `migrate dev` or `migrate reset` against production. Seed demo data
+locally only when needed.

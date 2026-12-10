@@ -2,6 +2,8 @@ import { env } from "./config/env.js";
 import express, { type Request, type Response } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { authRouter } from "./routes/auth.routes.js";
 import { academicYearsRouter } from "./routes/academic-years.routes.js";
 import { attendanceRouter } from "./routes/attendance.routes.js";
@@ -12,6 +14,8 @@ import { sectionsRouter } from "./routes/sections.routes.js";
 import { staffRouter } from "./routes/staff.routes.js";
 import { studentsRouter } from "./routes/students.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 
@@ -40,7 +44,17 @@ app.use("/api/students", studentsRouter);
 app.use("/api/attendance", attendanceRouter);
 app.use("/api/fees", feesRouter);
 
-app.use(notFoundHandler);
+if (env.NODE_ENV === "production") {
+  const clientDistPath = path.resolve(__dirname, "../../client/dist");
+  app.use("/api", notFoundHandler);
+  app.use(express.static(clientDistPath));
+  app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+    res.sendFile(path.join(clientDistPath, "index.html"));
+  });
+} else {
+  app.use(notFoundHandler);
+}
+
 app.use(errorHandler);
 
 app.listen(env.PORT, () => {
